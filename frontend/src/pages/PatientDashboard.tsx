@@ -27,8 +27,10 @@ const PatientDashboard: React.FC = () => {
 
   useEffect(() => {
     loadDepartments();
-    if (user?.id) {
-      loadQueue();
+    // Restore saved department on login
+    const savedDept = localStorage.getItem('lastSelectedDept');
+    if (savedDept) {
+      setSelectedDept(savedDept);
     }
   }, [user?.id]);
 
@@ -46,8 +48,11 @@ const PatientDashboard: React.FC = () => {
     try {
       const data = await queueService.getQueuePosition(user.id, selectedDept);
       setQueue(data);
-    } catch {
-      setQueue(null);
+      setError('');
+    } catch (err) {
+      console.error('Queue error:', err);
+      // Keep existing queue data on refresh - don't clear it on error
+      setError('Failed to refresh queue position');
     }
   };
 
@@ -77,11 +82,18 @@ const PatientDashboard: React.FC = () => {
 
   useEffect(() => {
     loadQueue();
-    // Auto-refresh queue position every 2 seconds
+    // Auto-refresh queue position every 5 seconds
     const interval = setInterval(() => {
       loadQueue();
-    }, 2000);
+    }, 5000);
     return () => clearInterval(interval);
+  }, [selectedDept]);
+
+  // Save selected department to localStorage
+  useEffect(() => {
+    if (selectedDept) {
+      localStorage.setItem('lastSelectedDept', selectedDept);
+    }
   }, [selectedDept]);
 
   return (
