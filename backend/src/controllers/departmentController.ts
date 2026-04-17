@@ -41,45 +41,4 @@ export const createDepartment = async (req: AuthRequest, res: Response) => {
   }
 };
 
-export const addDoctorToDepartment = async (req: AuthRequest, res: Response) => {
-  try {
-    const { email, departmentId } = req.body;
-    console.log('addDoctorToDepartment called with:', { email, departmentId });
-
-    if (!email || !departmentId) {
-      return res.status(400).json({ message: 'Please provide email and departmentId' });
-    }
-
-    const department = await Department.findById(departmentId);
-    if (!department) {
-      return res.status(400).json({ message: 'Department not found' });
-    }
-
-    const doctor = await User.findOne({ email, role: 'doctor' });
-    console.log('Doctor found:', doctor ? doctor.email : 'NOT FOUND');
-    if (!doctor) {
-      return res.status(400).json({ message: 'Doctor not found with that email' });
-    }
-
-    if (department.doctors.includes(doctor._id)) {
-      return res.status(400).json({ message: 'Doctor already in this department' });
-    }
-
-    department.doctors.push(doctor._id);
-    doctor.departmentId = departmentId;
-
-    await department.save();
-    await doctor.save();
-
-    const populatedDept = await department.populate('doctors', 'name email');
-    console.log('Department after save:', populatedDept);
-
-    res.status(200).json({
-      message: 'Doctor added to department',
-      department: populatedDept,
-    });
-  } catch (error) {
-    console.error('Error in addDoctorToDepartment:', error);
-    res.status(500).json({ message: (error as Error).message });
-  }
-};
+export default { getDepartments, createDepartment };

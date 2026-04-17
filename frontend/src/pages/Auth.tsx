@@ -9,8 +9,6 @@ import {
   Typography,
   Alert,
   CircularProgress,
-  Tab,
-  Tabs,
 } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

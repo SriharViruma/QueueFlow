@@ -21,7 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { QueueItem, Department } from '../types';
 
 const DoctorDashboard: React.FC = () => {
-  const { user, refreshUser } = useAuth();
+  const { user } = useAuth();
   const [departments, setDepartments] = useState<Department[]>([]);
   const [selectedDept, setSelectedDept] = useState('');
   const [queue, setQueue] = useState<QueueItem[]>([]);
@@ -30,15 +30,9 @@ const DoctorDashboard: React.FC = () => {
   const [success, setSuccess] = useState('');
 
   useEffect(() => {
-    // Refresh user data to get latest departmentId
-    refreshUser();
-  }, []);
-
-  useEffect(() => {
     if (user?.departmentId) {
-      // Doctor is assigned to a department
       setSelectedDept(user.departmentId);
-    } else {
+    } else if (user && !user.departmentId) {
       setError('You are not assigned to any department');
     }
   }, [user?.departmentId]);
@@ -54,18 +48,15 @@ const DoctorDashboard: React.FC = () => {
 
   useEffect(() => {
     loadDepartments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadQueue = async () => {
     if (!selectedDept) return;
     setLoading(true);
-    setError('');
     try {
       const data = await queueService.getQueueByDepartment(selectedDept);
       setQueue(data);
-      if (data.length === 0) {
-        console.log('No patients in queue for this department');
-      }
     } catch (err) {
       console.error('Queue error:', err);
       setError((err as any).response?.data?.message || 'Failed to load queue');
@@ -76,14 +67,13 @@ const DoctorDashboard: React.FC = () => {
   };
 
   useEffect(() => {
-    if (selectedDept) {
+    if (!selectedDept) return;
+    
+    loadQueue();
+    const interval = setInterval(() => {
       loadQueue();
-      // Auto-refresh queue every 3 seconds
-      const interval = setInterval(() => {
-        loadQueue();
-      }, 3000);
-      return () => clearInterval(interval);
-    }
+    }, 5000);
+    return () => clearInterval(interval);
   }, [selectedDept]);
 
   const handleServePatient = async (queueId: string) => {

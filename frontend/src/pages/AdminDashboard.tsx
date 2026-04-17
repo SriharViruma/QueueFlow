@@ -20,11 +20,8 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Grid,
-  Select,
-  MenuItem,
 } from '@mui/material';
-import { departmentService, adminService } from '../services/api';
+import { departmentService } from '../services/api';
 import { Department } from '../types';
 
 const AdminDashboard: React.FC = () => {
@@ -33,9 +30,7 @@ const AdminDashboard: React.FC = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [openDeptDialog, setOpenDeptDialog] = useState(false);
-  const [openDoctorDialog, setOpenDoctorDialog] = useState(false);
   const [formData, setFormData] = useState({ name: '', description: '' });
-  const [doctorFormData, setDoctorFormData] = useState({ email: '', departmentId: '' });
 
   useEffect(() => {
     loadDepartments();
@@ -74,33 +69,7 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleAddDoctor = async () => {
-    if (!doctorFormData.email || !doctorFormData.departmentId) {
-      setError('Please fill in all fields');
-      return;
-    }
 
-    setLoading(true);
-    setError('');
-    try {
-      console.log('Adding doctor:', { email: doctorFormData.email, departmentId: doctorFormData.departmentId });
-      const response = await departmentService.addDoctorToDepartment(doctorFormData.email, doctorFormData.departmentId);
-      console.log('Doctor added response:', response);
-      setSuccess('Doctor added to department successfully!');
-      setDoctorFormData({ email: '', departmentId: '' });
-      setOpenDoctorDialog(false);
-      setTimeout(() => setSuccess(''), 3000);
-      // Add delay to ensure backend has processed
-      setTimeout(() => loadDepartments(), 500);
-    } catch (err: any) {
-      console.error('Error adding doctor:', err);
-      const errorMsg = err.response?.data?.message || err.message || 'Failed to add doctor';
-      setError(errorMsg);
-      console.log('Error details:', err.response?.data);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <Box sx={{ background: '#f8f9fa', minHeight: '100vh', py: 4 }}>
@@ -125,13 +94,7 @@ const AdminDashboard: React.FC = () => {
           >
             Add Department
           </Button>
-          <Button
-            variant="contained"
-            sx={{ background: '#60a5fa' }}
-            onClick={() => setOpenDoctorDialog(true)}
-          >
-            Add Doctor
-          </Button>
+
         </Box>
         </Box>
 
@@ -152,7 +115,6 @@ const AdminDashboard: React.FC = () => {
                     <TableRow sx={{ background: '#7c5dfa' }}>
                       <TableCell sx={{ color: 'white', fontWeight: 700 }}>Department Name</TableCell>
                       <TableCell sx={{ color: 'white', fontWeight: 700 }}>Description</TableCell>
-                      <TableCell sx={{ color: 'white', fontWeight: 700 }}>Doctors</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -160,21 +122,6 @@ const AdminDashboard: React.FC = () => {
                       <TableRow key={dept._id}>
                         <TableCell sx={{ fontWeight: 700 }}>{dept.name}</TableCell>
                         <TableCell>{dept.description}</TableCell>
-                        <TableCell>
-                          {dept.doctors && dept.doctors.length > 0 ? (
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                              {(dept.doctors as any[]).map((doc, idx) => (
-                                <Typography key={idx} variant="body2">
-                                  • {typeof doc === 'object' ? doc.name || doc.email : doc}
-                                </Typography>
-                              ))}
-                            </Box>
-                          ) : (
-                            <Typography variant="body2" color="textSecondary">
-                              No doctors assigned
-                            </Typography>
-                          )}
-                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -218,44 +165,7 @@ const AdminDashboard: React.FC = () => {
           </DialogActions>
         </Dialog>
 
-        {/* Add Doctor Dialog */}
-        <Dialog open={openDoctorDialog} onClose={() => setOpenDoctorDialog(false)} maxWidth="sm" fullWidth>
-          <DialogTitle sx={{ fontWeight: 700 }}>Add Doctor to Department</DialogTitle>
-          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
-            <TextField
-              fullWidth
-              label="Doctor Email"
-              type="email"
-              value={doctorFormData.email}
-              onChange={(e) => setDoctorFormData({ ...doctorFormData, email: e.target.value })}
-              placeholder="doctor@example.com"
-            />
-            <Select
-              fullWidth
-              value={doctorFormData.departmentId}
-              onChange={(e) => setDoctorFormData({ ...doctorFormData, departmentId: e.target.value })}
-              displayEmpty
-            >
-              <MenuItem value="">-- Select Department --</MenuItem>
-              {departments.map((dept) => (
-                <MenuItem key={dept._id} value={dept._id}>
-                  {dept.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpenDoctorDialog(false)}>Cancel</Button>
-            <Button
-              variant="contained"
-              sx={{ background: '#60a5fa' }}
-              onClick={handleAddDoctor}
-              disabled={loading}
-            >
-              {loading ? <CircularProgress size={24} /> : 'Add Doctor'}
-            </Button>
-          </DialogActions>
-        </Dialog>
+
       </Container>
     </Box>
   );

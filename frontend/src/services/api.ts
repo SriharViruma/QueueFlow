@@ -66,11 +66,6 @@ export const departmentService = {
     const response = await api.post<Department>('/departments', { name, description });
     return response.data;
   },
-
-  addDoctorToDepartment: async (email: string, departmentId: string) => {
-    const response = await api.post('/departments/doctors', { email, departmentId });
-    return response.data;
-  },
 };
 
 // Queue

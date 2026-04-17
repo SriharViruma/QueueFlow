@@ -11,13 +11,6 @@ import {
   Alert,
   CircularProgress,
   Grid,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
 } from '@mui/material';
 import { departmentService, queueService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
